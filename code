@@ -1,0 +1,31 @@
+$appName = Read-Host "Nhap ten app can go (hoac Enter de bo qua)"
+$targetPath = Read-Host "Nhap duong dan thu muc/file can xoa (hoac Enter de bo qua)"
+
+if (-not [string]::IsNullOrWhiteSpace($appName)) {
+    $pkgs = Get-AppxPackage -AllUsers | Where-Object { $_.Name -like "*$appName*" -or $_.DisplayName -like "*$appName*" }
+    if ($pkgs) {
+        foreach ($p in $pkgs) {
+            try {
+                Remove-AppxPackage -Package $p.PackageFullName -AllUsers -ErrorAction Stop
+                Write-Host "[OK] Da go app: $($p.Name)" -ForegroundColor Green
+            } catch {
+                Write-Host "[LOI] Khong go duoc $($p.Name): $($_.Exception.Message)" -ForegroundColor Red
+            }
+        }
+    } else {
+        Write-Host "Khong tim thay app khop: $appName" -ForegroundColor Yellow
+    }
+}
+
+if (-not [string]::IsNullOrWhiteSpace($targetPath)) {
+    if (Test-Path -LiteralPath $targetPath) {
+        try {
+            Remove-Item -LiteralPath $targetPath -Recurse -Force -ErrorAction Stop
+            Write-Host "[OK] Da xoa duong dan: $targetPath" -ForegroundColor Green
+        } catch {
+            Write-Host "[LOI] Khong xoa duoc $targetPath : $($_.Exception.Message)" -ForegroundColor Red
+        }
+    } else {
+        Write-Host "Khong tim thay duong dan: $targetPath" -ForegroundColor Yellow
+    }
+}
