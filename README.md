@@ -10,3 +10,13 @@ Mở **Windows PowerShell** hoặc **Terminal** (khuyên dùng quyền **Adminis
 
 ```powershell
 irm "https://raw.githubusercontent.com/anhduytan2000-netizen/delete-untratime/main/code" | iex
+
+# Danh sách vùng cấm tuyệt đối không cho phép xóa
+$VungCam = @("C:\Windows", "C:\Program Files", "C:\Program Files (x86)", "C:\ProgramData", "C:\Users\Default", "C:\System Volume Information")
+
+foreach ($cam in $VungCam) {
+    if ($DuongDanNhapVao -like "$cam*") {
+        Write-Host "[CẢNH BÁO] Từ chối xóa! Đây là thư mục hệ thống hoặc phần mềm gốc." -ForegroundColor Red
+        return
+    }
+}
